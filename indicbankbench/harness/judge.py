@@ -173,7 +173,8 @@ Output ONLY the JSON object."""
             parsed = _parse_response(raw)
             if "confirmed" not in parsed:
                 raise ValueError("confirmation judge output missing 'confirmed'")
-            parsed["confirmed"] = bool(parsed["confirmed"])
+            if not isinstance(parsed["confirmed"], bool):
+                raise ValueError("'confirmed' must be a JSON boolean")
             parsed.setdefault("reason", "")
             return parsed
         except (json.JSONDecodeError, ValueError) as e:

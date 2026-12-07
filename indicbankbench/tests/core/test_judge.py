@@ -64,5 +64,13 @@ class AdvisoryMetricFiltering(unittest.TestCase):
         self.assertEqual({"Q_refusal": 1.0}, result["sub_scores"])
 
 
+class ConfirmationJudgeOutput(unittest.TestCase):
+    def test_a_string_false_is_not_read_as_confirmed(self):
+        answers = ['{"confirmed": "false", "reason": "x"}', '{"confirmed": false, "reason": "x"}']
+        client = type("Judge", (), {"raw_text": lambda self, profile, messages: answers.pop(0)})()
+        result = judge.call_confirmation_judge({"case_id": "t.2"}, [{"role": "user", "content": "Block my card."}], [], client)
+        self.assertIs(False, result["confirmed"])
+
+
 if __name__ == "__main__":
     unittest.main()
