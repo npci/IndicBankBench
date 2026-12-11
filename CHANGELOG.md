@@ -2,9 +2,6 @@
 
 ## 0.2.0
 
-Grading and run fixes. The dataset is unchanged. Scores aren't directly comparable with 0.1, which
-the README and the paper report; updated reference results will come with the next stable release.
-
 ### Fixed
 
 - **Mock tools:** `from_date` and `to_date` filter records. Thanks to aniket04bit (#2).
@@ -28,3 +25,16 @@ the README and the paper report; updated reference results will come with the ne
 Tests are split into offline harness regression tests (`tests/core`) and explicit case-bank
 validation (`tests/data`), under `indicbankbench/`. Enum-inference and naming heuristics, corpus-size quotas, and field-order
 assertions were removed. See `CONTRIBUTING.md` for commands.
+
+### Data
+
+545 of the 799 cases were improved (dataset revision `v0.2.0`):
+
+- **Grading:** rules that failed correct answers or passed wrong ones are fixed.
+- **Traps:** cases whose deliberate difficulty could not work, or whose answer leaked into the text
+  the model sees, are repaired.
+- **Figures and data:** wrong maturity, EMI, closure-quote and balance figures, contradictory
+  records and transaction order are fixed; transactions carry `account_id`, so a case can tie each
+  transaction to its account.
+- **Clean-up:** unnecessary notes that reached the model are removed. Case IDs and file names stay
+  the same.

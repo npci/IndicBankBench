@@ -31,15 +31,13 @@ The cases are organized into 20 primary evaluation axes.
 
 ![Strict pass³ and pass@3 across eleven evaluated models.](docs/assets/model_comparisons.svg)
 
+<sub>\* Scores are from the initial release.</sub>
+
 We evaluated eleven instruction-tuned models from eight families, running each case three times
 per model. Strict pass³, which requires success on all three trials, ranges from 43.7% to
 58.2%. Pass@3 counts a case if any trial succeeds; it exceeds strict pass³ by 10.8–21.4 percentage
 points across these models. The gap shows why occasional success and repeatable success should be
 read separately.
-
-These scores come from the 0.1 harness. Version 0.2.0 changes grading (see the
-[changelog](CHANGELOG.md)), so its scores are not directly comparable with them. Updated reference
-results will be published with the next stable release.
 
 ## Quickstart
 
