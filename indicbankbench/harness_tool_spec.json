@@ -182,6 +182,10 @@
                 },
                 "running_balance": {
                   "type": "number"
+                },
+                "account_id": {
+                  "type": "string",
+                  "description": "the account this entry belongs to"
                 }
               }
             },
