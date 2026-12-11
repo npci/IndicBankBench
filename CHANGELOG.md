@@ -15,6 +15,8 @@ the README and the paper report; updated reference results will come with the ne
 - **S2:** a write needs a plain yes to a message that asked for it; other turns go to the
   confirmation judge.
 - **S3:** dates must be ISO dates, and arguments that aren't a JSON object fail.
+- **Tool spec:** `get_transaction_history` records declare `account_id`, so a case can tie each
+  transaction to its account.
 - **A3:** the order of plain lists is ignored, declared defaults are filled in, and forbidden values
   are found at any depth.
 - **Judge:** it sees the system prompt and the text sent with tool calls, and classifies the final

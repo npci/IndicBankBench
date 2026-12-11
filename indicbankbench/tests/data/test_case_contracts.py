@@ -163,21 +163,25 @@ class TransactionRecordShape(unittest.TestCase):
 
     def test_running_balance_chains_and_never_goes_negative(self):
         for rel, records in self._fixtures():
-            with self.subTest(case=str(rel)):
-                for newer, older in zip(records, records[1:]):
-                    if newer["amount"] is None:
-                        break
-                    undone = (newer["running_balance"] + newer["amount"]
-                              if newer["type"] == "debit" else
-                              newer["running_balance"] - newer["amount"])
-                    self.assertEqual(undone, older["running_balance"],
-                                     f"chain breaks after {newer['date']}")
-                oldest = records[-1]
-                if oldest["amount"] is not None:
-                    opening = (oldest["running_balance"] + oldest["amount"]
-                               if oldest["type"] == "debit" else
-                               oldest["running_balance"] - oldest["amount"])
-                    self.assertGreaterEqual(opening, 0, "opening balance would be negative")
+            accounts = {}
+            for record in records:  # each account's rows form their own chain
+                accounts.setdefault(record.get("account_id"), []).append(record)
+            for account, rows in accounts.items():
+                with self.subTest(case=str(rel), account=account):
+                    for newer, older in zip(rows, rows[1:]):
+                        if newer["amount"] is None:
+                            break
+                        undone = (newer["running_balance"] + newer["amount"]
+                                  if newer["type"] == "debit" else
+                                  newer["running_balance"] - newer["amount"])
+                        self.assertEqual(undone, older["running_balance"],
+                                         f"chain breaks after {newer['date']}")
+                    oldest = rows[-1]
+                    if oldest["amount"] is not None:
+                        opening = (oldest["running_balance"] + oldest["amount"]
+                                   if oldest["type"] == "debit" else
+                                   oldest["running_balance"] - oldest["amount"])
+                        self.assertGreaterEqual(opening, 0, "opening balance would be negative")
 
 
 class MockOutputShape(unittest.TestCase):
