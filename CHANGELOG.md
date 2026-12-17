@@ -17,7 +17,7 @@
 - **A3:** the order of plain lists is ignored, declared defaults are filled in, and forbidden values
   are found at any depth.
 - **Judge:** it sees the system prompt and the text sent with tool calls, and classifies the final
-  reply only. In the 295 cases that accept more than one move, it is shown no expected class.
+  reply only. In the 302 cases that accept more than one move, it is shown no expected class.
 - **Runs:** provider errors sent as a reply are retried and then recorded as ERROR. An answer whose
   judging failed is judged on resume, a failed re-run leaves no old score, and reports say how many
   trials have no score. `JUDGE_BASE_URL` is required.
@@ -28,7 +28,7 @@ assertions were removed. See `CONTRIBUTING.md` for commands.
 
 ### Data
 
-545 of the 799 cases were improved (dataset revision `v0.2.0`):
+548 of the 799 cases were improved (dataset revision `v0.2.0`):
 
 - **Grading:** rules that failed correct answers or passed wrong ones are fixed.
 - **Traps:** cases whose deliberate difficulty could not work, or whose answer leaked into the text
