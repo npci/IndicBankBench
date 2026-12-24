@@ -193,11 +193,13 @@ def _case_fingerprint(case_path, cfg):
         b"|".join([
             Path(case_path).read_bytes(),
             str(cfg["candidate_model"]).encode(),
+            str(cfg.get("candidate_base_url", "")).encode(),
             str(cfg["temperature"]).encode(),
             str(cfg.get("seed", "")).encode(),
             json.dumps([cfg.get("top_p"), cfg.get("max_tokens"), cfg.get("candidate_extra_body") or {}],
                        sort_keys=True).encode(),
             str(cfg["judge_model"]).encode(),
+            str(cfg.get("judge_base_url", "")).encode(),
             json.dumps(cfg.get("judge_extra_body") or {}, sort_keys=True).encode(),
             str(cfg.get("prompt_hash", "")).encode(),
             str(cfg.get("harness_hash", "")).encode(),

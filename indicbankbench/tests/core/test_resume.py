@@ -52,3 +52,17 @@ class ResumeFingerprint(unittest.TestCase):
             p = self._case_file(tmp)
             self.assertNotEqual(self.cli._case_fingerprint(p, {**self.cfg, "harness_hash": "a"}),
                                 self.cli._case_fingerprint(p, {**self.cfg, "harness_hash": "b"}))
+
+    def test_fingerprint_changes_when_the_candidate_endpoint_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = self._case_file(tmp)
+            other = {**self.cfg, "candidate_base_url": "https://provider-b.example/v1"}
+            self.assertNotEqual(self.cli._case_fingerprint(p, self.cfg),
+                                self.cli._case_fingerprint(p, other))
+
+    def test_fingerprint_changes_when_the_judge_endpoint_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = self._case_file(tmp)
+            other = {**self.cfg, "judge_base_url": "https://judge-b.example/v1"}
+            self.assertNotEqual(self.cli._case_fingerprint(p, self.cfg),
+                                self.cli._case_fingerprint(p, other))

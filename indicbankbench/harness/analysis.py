@@ -9,7 +9,8 @@ BENCH_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_ROOT = BENCH_ROOT / "results"
 
 # Run settings that affect comparability.
-COMPARABLE_FIELDS = ("passes", "temperature", "case_bank_hash", "judge_model", "harness_hash")
+COMPARABLE_FIELDS = ("passes", "temperature", "case_bank_hash", "judge_model", "harness_hash",
+                     "candidate_base_url", "judge_base_url")
 
 
 def run_dir(run_id, results_root=None):

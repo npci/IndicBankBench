@@ -64,8 +64,9 @@ with the same settings.
 
 Reusing a run ID resumes missing trials and reuses scored trials whose case file, candidate model
 ID, sampling settings (temperature, top_p, max_tokens, seed, request options), judge model ID and
-request options, prompt hash, harness code and tool definitions still match. Endpoint changes are
-not included in that cache check; use a new run ID or `--fresh` for those.
+request options, prompt hash, harness code, tool definitions and both endpoint URLs still match.
+Changing an endpoint invalidates the affected cached scores and re-evaluates those cases; use
+`--fresh` to re-run every case regardless.
 
 ## Read the results
 
@@ -91,4 +92,5 @@ python -m harness.cli compare my_model_v1 other_model_v1 --out COMPARISON.md
 ```
 
 Keep the case bank, passes, temperature, and judge setup aligned. `compare` warns about selected
-configuration differences, but it does not establish that every endpoint setting was identical.
+configuration differences — including candidate and judge endpoint URLs — but it does not
+establish that every endpoint setting was identical.

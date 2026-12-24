@@ -113,6 +113,16 @@ class CompareWarnings(unittest.TestCase):
             _, warnings = self._two_runs(tmp, case_bank_hash="different")
         self.assertTrue(any("case_bank_hash" in w for w in warnings), warnings)
 
+    def test_candidate_endpoint_mismatch_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, warnings = self._two_runs(tmp, candidate_base_url="http://other-provider/v1")
+        self.assertTrue(any("candidate_base_url" in w for w in warnings), warnings)
+
+    def test_judge_endpoint_mismatch_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, warnings = self._two_runs(tmp, judge_base_url="http://other-judge/v1")
+        self.assertTrue(any("judge_base_url" in w for w in warnings), warnings)
+
     def test_different_case_sets_warn(self):
         with tempfile.TemporaryDirectory() as tmp:
             write_run(tmp, "a", ["c1", "c2"], {c: ["PASS"] * 3 for c in ["c1", "c2"]})
