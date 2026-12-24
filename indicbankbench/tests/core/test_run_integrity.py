@@ -88,6 +88,17 @@ class KeptOnDisk(unittest.TestCase):
         self.assertEqual("error", how)
         self.assertFalse(self.score.exists())
 
+    def test_a_score_is_reused_only_for_the_same_endpoints(self):
+        cfg = dict(CFG, candidate_base_url="http://a/v1", judge_base_url="http://a/v1")
+        for field in ("candidate_base_url", "judge_base_url"):
+            with self.subTest(field=field):
+                self.score.unlink(missing_ok=True)
+                self.run_once(Client(), cfg)
+                self.assertEqual("cached", self.run_once(Client(), cfg)[1])
+                again = Client()
+                _, how = self.run_once(again, {**cfg, field: "http://b/v1"})
+                self.assertEqual(("ran", 1), (how, again.asked))
+
 
 class ReportSaysWhatIsMissing(unittest.TestCase):
     def summary(self, verdicts):

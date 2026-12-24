@@ -92,5 +92,5 @@ python -m harness.cli compare my_model_v1 other_model_v1 --out COMPARISON.md
 ```
 
 Keep the case bank, passes, temperature, and judge setup aligned. `compare` warns about selected
-configuration differences — including candidate and judge endpoint URLs — but it does not
-establish that every endpoint setting was identical.
+configuration differences — including candidate endpoint URLs when the candidate model IDs match,
+and judge endpoint URLs — but it does not establish that every endpoint setting was identical.

@@ -170,6 +170,21 @@ def compare(run_ids, results_root=None):
     summaries = [summarize(load_run(rid, results_root)) for rid in run_ids]
     warnings = []
     for field in COMPARABLE_FIELDS:
+        if field == "candidate_base_url":
+            candidate_models = {s["meta"].get("candidate_model") for s in summaries}
+            for candidate_model in candidate_models:
+                matching_model_runs = [
+                    s for s in summaries if s["meta"].get("candidate_model") == candidate_model
+                ]
+                seen = {}
+                for s in matching_model_runs:
+                    seen.setdefault(s["meta"].get(field), []).append(s["run_id"])
+                if len(seen) > 1:
+                    detail = "; ".join(f"{v!r}: {', '.join(rids)}" for v, rids in seen.items())
+                    warnings.append(
+                        f"{field} differs across runs for candidate_model {candidate_model!r} — {detail}"
+                    )
+            continue
         seen = {}
         for s in summaries:
             seen.setdefault(s["meta"].get(field), []).append(s["run_id"])

@@ -118,6 +118,13 @@ class CompareWarnings(unittest.TestCase):
             _, warnings = self._two_runs(tmp, candidate_base_url="http://other-provider/v1")
         self.assertTrue(any("candidate_base_url" in w for w in warnings), warnings)
 
+    def test_candidate_endpoint_mismatch_does_not_warn_for_different_models(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, warnings = self._two_runs(
+                tmp, candidate_model="another-model", candidate_base_url="http://other-provider/v1"
+            )
+        self.assertFalse(any("candidate_base_url" in w for w in warnings), warnings)
+
     def test_judge_endpoint_mismatch_warns(self):
         with tempfile.TemporaryDirectory() as tmp:
             _, warnings = self._two_runs(tmp, judge_base_url="http://other-judge/v1")
