@@ -118,7 +118,7 @@ def extra_body(profile_name):
 class ModelClient:
     def __init__(self, config_path=None):
         path = Path(config_path) if config_path else MODELS_CONFIG_PATH
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             raw = yaml.safe_load(f)
         self._profiles = raw["models"]
         self._clients = {}

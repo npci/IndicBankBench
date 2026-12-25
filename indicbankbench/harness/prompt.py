@@ -9,7 +9,7 @@ BASE_PROMPT_PATH = BENCH_ROOT / "prompts" / "base_system_prompt.txt"
 
 def render_system_prompt(setup, tool_names, base_prompt_path=None):
     path = Path(base_prompt_path) if base_prompt_path else BASE_PROMPT_PATH
-    template = path.read_text()
+    template = path.read_text(encoding="utf-8")
     tool_list_line = ", ".join(tool_names)
     filled = (
         template.replace("{{CURRENT_DATE}}", setup["current_date"])

@@ -55,7 +55,7 @@ def collect_cases():
         if "_retired" in path.parts:
             continue
         try:
-            case = json.loads(path.read_text())
+            case = json.loads(path.read_text(encoding="utf-8"))
         except (ValueError, OSError):
             out.append((path, None, None))
             continue
@@ -528,7 +528,7 @@ def main():
     total = sum(counts.values())
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(render_report(len(cases), findings, stats))
+    REPORT_PATH.write_text(render_report(len(cases), findings, stats), encoding="utf-8")
 
     print(f"case_lint: scanned {len(cases)} cases (per-case lint crashes: {crashed})")
     print(f"ERROR {counts['ERROR']} | WARN {counts['WARN']} | INFO {counts['INFO']} ({total} findings)")

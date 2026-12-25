@@ -25,7 +25,7 @@ def _cases():
         if "_retired" in path.parts:
             continue
         found += 1
-        yield path, json.loads(path.read_text())
+        yield path, json.loads(path.read_text(encoding="utf-8"))
     if not found:
         raise AssertionError(
             f"No active case files found under {CASE_BANK}")

@@ -24,7 +24,7 @@ _ERROR_LOG_LOCK = threading.Lock()
 
 
 def _load_case(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -79,9 +79,9 @@ PENDING_JUDGE = "awaiting_judge.json"
 def _unjudged_transcript(out_dir, case_fingerprint):
     """The saved answer whose judging failed under these settings, or None."""
     try:
-        pending = json.loads((out_dir / PENDING_JUDGE).read_text())
+        pending = json.loads((out_dir / PENDING_JUDGE).read_text(encoding="utf-8"))
         if case_fingerprint and pending.get("_fingerprint") == case_fingerprint:
-            return json.loads((out_dir / "transcript.json").read_text())
+            return json.loads((out_dir / "transcript.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         pass
     return None
@@ -98,8 +98,8 @@ def _run_one(case, model_mode, judge_mode, real_client_getter, out_dir, case_fin
             pending_file.unlink(missing_ok=True)
             transcript = runner.run_case(case, candidate_client, candidate_profile,
                                          base_prompt_path=base_prompt_path)
-            (out_dir / "transcript.json").write_text(json.dumps(transcript, indent=2))
-            pending_file.write_text(json.dumps({"_fingerprint": case_fingerprint}))
+            (out_dir / "transcript.json").write_text(json.dumps(transcript, indent=2), encoding="utf-8")
+            pending_file.write_text(json.dumps({"_fingerprint": case_fingerprint}), encoding="utf-8")
     except runner.MaxToolIterationsError as exc:
         transcript = exc.transcript
         result = grader.grade(case, transcript)
@@ -113,8 +113,8 @@ def _run_one(case, model_mode, judge_mode, real_client_getter, out_dir, case_fin
         result = grader.grade(case, transcript, judge_result, g2_judge_result=g2_judge_result)
     if case_fingerprint:
         result["_fingerprint"] = case_fingerprint
-    (out_dir / "transcript.json").write_text(json.dumps(transcript, indent=2))
-    (out_dir / "score.json").write_text(json.dumps(result, indent=2))
+    (out_dir / "transcript.json").write_text(json.dumps(transcript, indent=2), encoding="utf-8")
+    (out_dir / "score.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     pending_file.unlink(missing_ok=True)
     return result
 
@@ -140,7 +140,7 @@ def preflight_tool_names(case_files):
     offenders = {}
     for path in case_files:
         try:
-            case = json.loads(Path(path).read_text())
+            case = json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         for entry in case.get("tools_exposed", []):
@@ -218,7 +218,7 @@ def _run_case_for_pass(case_path, get_client, pass_dir, cfg, fresh, base_prompt_
         score_file = case_dir / "score.json"
         if not fresh and score_file.exists():
             try:
-                cached = json.loads(score_file.read_text())
+                cached = json.loads(score_file.read_text(encoding="utf-8"))
                 if cached.get("_fingerprint") == fp:
                     return cached, "cached"
             except json.JSONDecodeError:
@@ -240,14 +240,14 @@ def _run_case_for_pass(case_path, get_client, pass_dir, cfg, fresh, base_prompt_
             "error": str(e),
         }
         with _ERROR_LOG_LOCK:
-            with open(pass_dir / "errors.jsonl", "a") as f:
+            with open(pass_dir / "errors.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps(entry) + "\n")
             # Preserve a partial transcript for diagnosis.
             partial = getattr(e, "transcript", None)
             if partial:
                 err_dir = pass_dir / case_id
                 err_dir.mkdir(parents=True, exist_ok=True)
-                (err_dir / "transcript.json").write_text(json.dumps(partial, indent=2))
+                (err_dir / "transcript.json").write_text(json.dumps(partial, indent=2), encoding="utf-8")
         return {"case_id": str(case_path), "verdict": "ERROR", "fail_reason": str(e), "quality_score": None}, "error"
 
 
@@ -321,7 +321,7 @@ def cmd_run(args):
         "started_at": started.strftime("%Y-%m-%d %H:%M:%S"),
         **cfg,
     }
-    (base / "run.json").write_text(json.dumps(meta, indent=2))
+    (base / "run.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     print(f"run {run_id}: {len(case_files)} cases x {args.passes} pass(es) "
           f"-> {cfg['candidate_model']} @ temp {cfg['temperature']}, prompt {cfg['prompt_path']} "
@@ -334,7 +334,7 @@ def cmd_run(args):
         pass_dir = base / "cases" / f"pass{i + 1}"
         pass_label = f"pass {i + 1}/{args.passes}"
         pass_dir.mkdir(parents=True, exist_ok=True)
-        (pass_dir / "errors.jsonl").write_text("")
+        (pass_dir / "errors.jsonl").write_text("", encoding="utf-8")
         counts = {"ran": 0, "cached": 0, "error": 0}
         pass_n = 0; fail_n = 0
 
@@ -370,10 +370,10 @@ def cmd_run(args):
 
     summary = analysis.summarize(analysis.load_run(run_id))
     (base / "summary.json").write_text(json.dumps(
-        {k: v for k, v in summary.items() if k != "cases"}, indent=2, default=str))
+        {k: v for k, v in summary.items() if k != "cases"}, indent=2, default=str), encoding="utf-8")
     generated = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     report_text = analysis.render_run_report(summary, generated)
-    (base / "REPORT.md").write_text(report_text)
+    (base / "REPORT.md").write_text(report_text, encoding="utf-8")
     from rich.console import Console as _RC
     from rich.markdown import Markdown as _RM
     _RC().print(_RM(report_text))
@@ -411,7 +411,7 @@ def cmd_compare(args):
     generated = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     md = analysis.render_comparison(summaries, warnings, generated)
     if args.out:
-        Path(args.out).write_text(md)
+        Path(args.out).write_text(md, encoding="utf-8")
         print(f"wrote {args.out}")
     else:
         print(md)

@@ -22,7 +22,7 @@ def load_run(run_id, results_root=None):
     meta_path = base / "run.json"
     if not meta_path.exists():
         raise FileNotFoundError(f"no run.json under {base} — not a run directory")
-    meta = json.loads(meta_path.read_text())
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
     n = int(meta.get("passes", 1))
 
     scores = defaultdict(lambda: [None] * n)
@@ -38,7 +38,7 @@ def load_run(run_id, results_root=None):
             if not score_file.is_file():
                 continue
             try:
-                scores[case_dir.name][i] = json.loads(score_file.read_text())
+                scores[case_dir.name][i] = json.loads(score_file.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 scores[case_dir.name][i] = None
     return {"run_id": run_id, "meta": meta, "passes": n, "scores": dict(scores)}
