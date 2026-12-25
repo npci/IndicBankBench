@@ -57,7 +57,7 @@ def resolve_today(arguments, raw_tool_def, current_date):
 def load_tool_definitions(path=None, model_schemas_path=None):
     """Load merged raw and canonical tool definitions."""
     path = Path(path) if path else HARNESS_SPEC_PATH
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
     model_schemas = load_model_schemas(model_schemas_path)
 
@@ -92,7 +92,7 @@ def load_tool_definitions(path=None, model_schemas_path=None):
 def load_model_schemas(path=None):
     """Load model-facing schemas by tool name."""
     path = Path(path) if path else MODEL_SCHEMAS_PATH
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
     return {entry["function"]["name"]: entry for entry in data["tools"]}
 
